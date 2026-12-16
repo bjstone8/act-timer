@@ -31,6 +31,10 @@
                  border-radius: 999px; padding: 10px 22px; cursor: pointer; }
   button.pause:hover { background: #eef2fb; }
   button.pause:focus-visible { outline: 3px solid var(--navy2); outline-offset: 2px; }
+  button.restart { font: inherit; font-weight: 600; font-size: 13px; background: transparent; color: var(--muted);
+                   border: 0; padding: 6px 2px; cursor: pointer; text-decoration: underline; }
+  button.restart:hover { color: var(--navy); }
+  button.restart:focus-visible { outline: 3px solid var(--navy2); outline-offset: 2px; }
 
   /* warning: 5 minutes or less left */
   body.warn .clock { background: #ffe1b3; color: #8a3b00; }
@@ -73,6 +77,7 @@
   <div class="status" id="status" role="status" aria-live="polite">The clock has not started. Enter your name and email on the first page below, then press <strong>Start the clock</strong> when you reach the questions.</div>
   <button class="start" id="startBtn" type="button">Start the clock</button>
   <button class="pause" id="pauseBtn" type="button" hidden>Pause</button>
+  <button class="restart" id="restartBtn" type="button" hidden>Start over</button>
 </div>
 
 <main>
@@ -111,14 +116,22 @@
   var frame = document.getElementById("formFrame");
   var endAt = null, tick = null, warned = false, finished = false;
   var paused = false, remainingMs = null, started = false;
+  var previewing = false;
   var pauseBtn = document.getElementById("pauseBtn");
+  var restartBtn = document.getElementById("restartBtn");
+  var startStatus = statusEl.innerHTML;
+  var startTitle = document.title;
+  var resetTimer = null;
 
   function fmt(sec) {
     sec = Math.max(0, Math.ceil(sec));
     var m = Math.floor(sec / 60), s = sec % 60;
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
-  function store(v) { try { if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} }
+  function store(v) {
+    if (previewing) return;
+    try { if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {}
+  }
   function load() {
     try {
       var v = localStorage.getItem(KEY);
@@ -135,9 +148,33 @@
     if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") frame.setAttribute("src", FORM_EMBED);
   }
 
+  function showStartScreen() {
+    if (tick) clearInterval(tick);
+    tick = null;
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+    started = false;
+    paused = false;
+    finished = false;
+    warned = false;
+    endAt = null;
+    remainingMs = null;
+    store(null);
+    document.body.classList.remove("warn");
+    document.body.classList.remove("up");
+    clockEl.textContent = fmt(MINUTES * 60);
+    statusEl.innerHTML = startStatus;
+    document.title = startTitle;
+    startBtn.hidden = false;
+    pauseBtn.hidden = true;
+    restartBtn.hidden = true;
+    gate.hidden = false;
+    formArea.hidden = false;
+  }
+
   function showPauseControls() {
     startBtn.hidden = true;
     pauseBtn.hidden = false;
+    restartBtn.hidden = false;
     pauseBtn.textContent = paused ? "Resume" : "Pause";
   }
 
@@ -154,6 +191,11 @@
         statusEl.textContent = "Time's up. If you are still working, finish and submit the section. Nothing is locked.";
         document.title = "Time's up – " + document.querySelector("h1").textContent.replace(" · ", " ");
         pauseBtn.hidden = true;
+        restartBtn.hidden = true;
+        store({ state: "finished" });
+        if (tick) clearInterval(tick);
+        tick = null;
+        resetTimer = setTimeout(showStartScreen, 5000);
       }
       clockEl.textContent = "0:00";
       return;
@@ -181,6 +223,7 @@
   }
 
   function run(end) {
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
     started = true;
     paused = false;
     finished = false;
@@ -224,6 +267,12 @@
     else pauseClock();
   });
 
+  restartBtn.addEventListener("click", function () {
+    if (!started || finished) return;
+    if (!window.confirm("Start over? This resets the clock for this section.")) return;
+    showStartScreen();
+  });
+
   function pauseBecauseLeft() {
     if (started && !paused && !finished) pauseClock();
   }
@@ -236,9 +285,18 @@
   // Preview-only states for screenshots: ?preview=running | warning | up  (does not save anything)
   var pv = (location.search.match(/[?&]preview=(running|warning|up)/) || [])[1];
   if (pv) {
+    previewing = true;
     var leftSec = pv === "running" ? MINUTES * 60 - 72 : pv === "warning" ? 4 * 60 + 37 : 0;
     run(Date.now() + leftSec * 1000);
     return;
+  }
+
+  function savedRemaining(saved) {
+    if (!saved) return null;
+    if (saved.state === "finished") return 0;
+    if (saved.state === "paused") return isFinite(saved.remaining) ? saved.remaining : 0;
+    if (saved.state === "running" && isFinite(saved.end)) return saved.end - Date.now();
+    return 0;
   }
 
   var saved = load();
@@ -246,6 +304,9 @@
     store(null); saved = null;
   }
   if (saved && saved.state === "paused" && saved.pausedAt && Date.now() - saved.pausedAt > 7 * 24 * 60 * 60 * 1000) {
+    store(null); saved = null;
+  }
+  if (saved && savedRemaining(saved) <= 0) {
     store(null); saved = null;
   }
   if (saved && saved.state === "paused" && isFinite(saved.remaining)) {

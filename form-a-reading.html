@@ -65,8 +65,8 @@
 
 <div class="timerbar" role="region" aria-label="Section timer">
   <div class="clock"><span class="lbl">Time left</span><span id="clock">40:00</span></div>
-  <div class="status" id="status" role="status" aria-live="polite">Press <strong>Start Reading</strong> when you are ready. The clock starts then.</div>
-  <button class="start" id="startBtn" type="button">Start Reading</button>
+  <div class="status" id="status" role="status" aria-live="polite">The clock has not started. Enter your name and email on the first page below, then press <strong>Start the clock</strong> when you reach the questions.</div>
+  <button class="start" id="startBtn" type="button">Start the clock</button>
 </div>
 
 <main>
@@ -77,12 +77,12 @@
       <li>Use the same email on every section so your sections are combined into one report.</li>
       <li>To pause safely, sign in to a Google account first. If you are not signed in, finish the section in one sitting.</li>
     </ol>
-    <p>The 40-minute clock starts when you press <strong>Start Reading</strong>. The section opens below the clock.</p>
+    <p>The section is open below. The 40-minute clock stays stopped while you enter your name and email. Press <strong>Start the clock</strong> when you reach the questions.</p>
   </section>
 
-  <div id="formArea" hidden>
+  <div id="formArea">
     <div class="formwrap">
-      <iframe id="formFrame" title="Form A Reading quiz" src="about:blank" loading="eager"></iframe>
+      <iframe id="formFrame" title="Form A Reading quiz" src="https://docs.google.com/forms/d/e/1FAIpQLScYpgqvGsHMyuK4jdj0QPw6S2hFyLrEXRXqf31MDOq7AhyxGg/viewform?embedded=true" loading="eager"></iframe>
     </div>
     <p class="fallback">Section not showing? <a id="fallbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLScYpgqvGsHMyuK4jdj0QPw6S2hFyLrEXRXqf31MDOq7AhyxGg/viewform" target="_blank" rel="noopener">Open the Reading section in a new tab</a>. The clock on this page keeps running.</p>
   </div>
@@ -117,7 +117,7 @@
     gate.hidden = true;
     formArea.hidden = false;
     startBtn.hidden = true;
-    if (frame.getAttribute("src") === "about:blank") frame.setAttribute("src", FORM_EMBED);
+    if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") frame.setAttribute("src", FORM_EMBED);
   }
 
   function render() {

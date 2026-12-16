@@ -27,6 +27,11 @@
   button.start:hover { filter: brightness(1.03); }
   button.start:focus-visible { outline: 3px solid var(--navy2); outline-offset: 2px; }
 
+  button.pause { font: inherit; font-weight: 700; font-size: 16px; background: #fff; color: var(--navy); border: 2px solid var(--navy);
+                 border-radius: 999px; padding: 10px 22px; cursor: pointer; }
+  button.pause:hover { background: #eef2fb; }
+  button.pause:focus-visible { outline: 3px solid var(--navy2); outline-offset: 2px; }
+
   /* warning: 5 minutes or less left */
   body.warn .clock { background: #ffe1b3; color: #8a3b00; }
   body.warn .clock .lbl { color: #8a3b00; }
@@ -67,6 +72,7 @@
   <div class="clock"><span class="lbl">Time left</span><span id="clock">40:00</span></div>
   <div class="status" id="status" role="status" aria-live="polite">The clock has not started. Enter your name and email on the first page below, then press <strong>Start the clock</strong> when you reach the questions.</div>
   <button class="start" id="startBtn" type="button">Start the clock</button>
+  <button class="pause" id="pauseBtn" type="button" hidden>Pause</button>
 </div>
 
 <main>
@@ -75,7 +81,7 @@
     <ol>
       <li>Have scratch paper ready.</li>
       <li>Use the same email on every section so your sections are combined into one report.</li>
-      <li>To pause safely, sign in to a Google account first. If you are not signed in, finish the section in one sitting.</li>
+      <li>The clock can be paused with Pause, and it also pauses if you leave this page. To keep your answers, sign in to a Google account first. If you are not signed in, finish the section in one sitting.</li>
     </ol>
     <p>The section is open below. The 40-minute clock stays stopped while you enter your name and email. Press <strong>Start the clock</strong> when you reach the questions.</p>
   </section>
@@ -84,7 +90,7 @@
     <div class="formwrap">
       <iframe id="formFrame" title="Form B Reading quiz" src="https://docs.google.com/forms/d/e/1FAIpQLScie8w1amWTwfkckj5wRMTyZXgSC2r62NA-Wkt4LtvbIItuhQ/viewform?embedded=true" loading="eager"></iframe>
     </div>
-    <p class="fallback">Section not showing? <a id="fallbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLScie8w1amWTwfkckj5wRMTyZXgSC2r62NA-Wkt4LtvbIItuhQ/viewform" target="_blank" rel="noopener">Open the Reading section in a new tab</a>. The clock on this page keeps running.</p>
+    <p class="fallback">Section not showing? <a id="fallbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLScie8w1amWTwfkckj5wRMTyZXgSC2r62NA-Wkt4LtvbIItuhQ/viewform" target="_blank" rel="noopener">Open the Reading section in a new tab</a>. The clock pauses if you leave this page.</p>
   </div>
 </main>
 <footer>Independent practice test. Not affiliated with ACT, Inc.</footer>
@@ -94,7 +100,7 @@
   // Section settings (one page per form + section)
   var MINUTES = 40;
   var FORM_EMBED = "https://docs.google.com/forms/d/e/1FAIpQLScie8w1amWTwfkckj5wRMTyZXgSC2r62NA-Wkt4LtvbIItuhQ/viewform?embedded=true";
-  var KEY = "actTimer:B:reading";
+  var KEY = "actTimer:B:reading:pause";
   var WARN_AT = 5 * 60; // seconds
 
   var clockEl = document.getElementById("clock");
@@ -104,58 +110,127 @@
   var formArea = document.getElementById("formArea");
   var frame = document.getElementById("formFrame");
   var endAt = null, tick = null, warned = false, finished = false;
+  var paused = false, remainingMs = null, started = false;
+  var pauseBtn = document.getElementById("pauseBtn");
 
   function fmt(sec) {
     sec = Math.max(0, Math.ceil(sec));
     var m = Math.floor(sec / 60), s = sec % 60;
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
-  function store(v) { try { if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, String(v)); } catch (e) {} }
-  function load() { try { var v = localStorage.getItem(KEY); return v ? Number(v) : null; } catch (e) { return null; } }
+  function store(v) { try { if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} }
+  function load() {
+    try {
+      var v = localStorage.getItem(KEY);
+      if (!v) return null;
+      if (v.charAt(0) === "{") return JSON.parse(v);
+      var n = Number(v);
+      return isFinite(n) ? { state: "running", end: n } : null;
+    } catch (e) { return null; }
+  }
 
   function showForm() {
     gate.hidden = true;
     formArea.hidden = false;
-    startBtn.hidden = true;
     if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") frame.setAttribute("src", FORM_EMBED);
   }
 
+  function showPauseControls() {
+    startBtn.hidden = true;
+    pauseBtn.hidden = false;
+    pauseBtn.textContent = paused ? "Resume" : "Pause";
+  }
+
   function render() {
-    if (endAt === null) return;
-    var left = (endAt - Date.now()) / 1000;
+    if (!started) return;
+    var left = paused ? (remainingMs / 1000) : ((endAt - Date.now()) / 1000);
     clockEl.textContent = fmt(left);
     if (left <= 0) {
       if (!finished) {
         finished = true;
+        paused = false;
         document.body.classList.remove("warn");
         document.body.classList.add("up");
         statusEl.textContent = "Time's up. If you are still working, finish and submit the section. Nothing is locked.";
-        document.title = "Time's up – Form B Reading";
+        document.title = "Time's up – " + document.querySelector("h1").textContent.replace(" · ", " ");
+        pauseBtn.hidden = true;
       }
       clockEl.textContent = "0:00";
       return;
     }
-    if (left <= WARN_AT && !warned) {
+    if (paused) {
+      document.body.classList.remove("warn");
+      statusEl.textContent = "Paused. Press Resume when you are ready to continue.";
+      pauseBtn.textContent = "Resume";
+      return;
+    }
+    if (left <= WARN_AT) {
       warned = true;
       document.body.classList.add("warn");
       statusEl.textContent = "5 minutes or less left. Answer every question; there is no penalty for guessing.";
-    } else if (!warned) {
-      statusEl.textContent = "Clock running. Submit the section below when you finish.";
+    } else {
+      document.body.classList.remove("warn");
+      statusEl.textContent = "Clock running. Press Pause if you need to stop. Submit the section below when you finish.";
     }
+    pauseBtn.textContent = "Pause";
   }
 
-  function run(end) {
-    endAt = end;
-    showForm();
-    render();
+  function startTicking() {
     if (tick) clearInterval(tick);
     tick = setInterval(render, 500);
   }
 
+  function run(end) {
+    started = true;
+    paused = false;
+    finished = false;
+    endAt = end;
+    remainingMs = null;
+    showForm();
+    showPauseControls();
+    render();
+    startTicking();
+  }
+
+  function pauseClock() {
+    if (!started || paused || finished) return;
+    var left = endAt - Date.now();
+    if (left <= 0) { render(); return; }
+    paused = true;
+    remainingMs = left;
+    if (tick) clearInterval(tick);
+    store({ state: "paused", remaining: remainingMs, pausedAt: Date.now() });
+    render();
+  }
+
+  function resumeClock() {
+    if (!paused || finished) return;
+    endAt = Date.now() + remainingMs;
+    paused = false;
+    store({ state: "running", end: endAt });
+    showPauseControls();
+    render();
+    startTicking();
+  }
+
   startBtn.addEventListener("click", function () {
     var end = Date.now() + MINUTES * 60 * 1000;
-    store(end);
+    store({ state: "running", end: end });
     run(end);
+  });
+
+  pauseBtn.addEventListener("click", function () {
+    if (paused) resumeClock();
+    else pauseClock();
+  });
+
+  function pauseBecauseLeft() {
+    if (started && !paused && !finished) pauseClock();
+  }
+  window.addEventListener("pagehide", pauseBecauseLeft);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pauseBecauseLeft();
+    else render();
   });
 
   // Preview-only states for screenshots: ?preview=running | warning | up  (does not save anything)
@@ -166,14 +241,24 @@
     return;
   }
 
-  // If the page was reloaded after Start, keep the original end time (the clock does not restart).
   var saved = load();
-  // A clock that ended more than 12 hours ago belongs to an earlier sitting (e.g. a retake days later):
-  // forget it and show Start again. Within 12 hours, a reload keeps the original clock, even after time's up.
-  if (saved && isFinite(saved) && Date.now() - saved > 12 * 60 * 60 * 1000) { store(null); saved = null; }
-  if (saved && isFinite(saved)) run(saved);
+  if (saved && saved.state === "running" && isFinite(saved.end) && Date.now() - saved.end > 12 * 60 * 60 * 1000) {
+    store(null); saved = null;
+  }
+  if (saved && saved.state === "paused" && saved.pausedAt && Date.now() - saved.pausedAt > 7 * 24 * 60 * 60 * 1000) {
+    store(null); saved = null;
+  }
+  if (saved && saved.state === "paused" && isFinite(saved.remaining)) {
+    started = true;
+    paused = true;
+    remainingMs = saved.remaining;
+    showForm();
+    showPauseControls();
+    render();
+  } else if (saved && saved.state === "running" && isFinite(saved.end)) {
+    run(saved.end);
+  }
 
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
 })();
 </script>
 </body>

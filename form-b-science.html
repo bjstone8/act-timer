@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Form B Science – Timed Section | Free ACT Practice Test</title>
+<style>
+  :root { --navy:#0b1f4d; --navy2:#12306f; --gold:#ffc72c; --ink:#1a1a1a; --muted:#55607a; --line:#dde3ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Poppins, "Segoe UI", Arial, sans-serif; color: var(--ink); background: #f4f6fb; }
+  header.top { background: var(--navy); color: #fff; padding: 14px 20px 12px; }
+  header.top .brand { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  header.top h1 { margin: 2px 0 0; font-size: 24px; font-weight: 700; }
+  header.top .meta { font-size: 14px; color: #d6def2; margin-top: 2px; }
+
+  .timerbar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line);
+              box-shadow: 0 2px 8px rgba(11,31,77,.08); padding: 10px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 40px; font-weight: 700; line-height: 1; color: var(--navy);
+           min-width: 150px; padding: 6px 14px; border-radius: 12px; background: #eef2fb; text-align: center; }
+  .clock .lbl { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .status { flex: 1 1 240px; font-size: 15px; color: var(--muted); }
+  .status strong { color: var(--ink); }
+  button.start { font: inherit; font-weight: 700; font-size: 18px; background: var(--gold); color: var(--navy); border: 0;
+                 border-radius: 999px; padding: 12px 30px; cursor: pointer; box-shadow: 0 2px 0 #d9a514; }
+  button.start:hover { filter: brightness(1.03); }
+  button.start:focus-visible { outline: 3px solid var(--navy2); outline-offset: 2px; }
+
+  /* warning: 5 minutes or less left */
+  body.warn .clock { background: #ffe1b3; color: #8a3b00; }
+  body.warn .clock .lbl { color: #8a3b00; }
+  body.warn .timerbar { background: #fff6e8; border-bottom-color: #f0b35a; }
+  body.warn .status { color: #8a3b00; font-weight: 600; }
+  /* time's up */
+  body.up .clock { background: #f8d0d0; color: #9b1c1c; }
+  body.up .clock .lbl { color: #9b1c1c; }
+  body.up .timerbar { background: #fdecec; border-bottom-color: #e08a8a; }
+  body.up .status { color: #9b1c1c; font-weight: 700; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 16px 12px 40px; }
+  .gate { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 36px 24px; text-align: center; }
+  .gate h2 { margin: 0 0 8px; color: var(--navy); font-size: 22px; }
+  .gate p { margin: 6px auto; max-width: 560px; color: var(--muted); font-size: 15px; }
+  .gate ol { text-align: left; max-width: 560px; margin: 14px auto; color: #333; font-size: 15px; line-height: 1.5; }
+  .formwrap { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .formwrap iframe { display: block; width: 100%; height: calc(100vh - 150px); min-height: 720px; border: 0; }
+  .fallback { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  .fallback a { color: #1155cc; }
+  footer { text-align: center; font-size: 12px; color: #7a839c; padding: 0 12px 24px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    .clock { font-size: 32px; min-width: 120px; }
+    header.top h1 { font-size: 20px; }
+    button.start { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Free ACT Practice Test</div>
+  <h1>Form B · Science</h1>
+  <div class="meta">40 questions · 40 minutes · optional · no calculator</div>
+</header>
+
+<div class="timerbar" role="region" aria-label="Section timer">
+  <div class="clock"><span class="lbl">Time left</span><span id="clock">40:00</span></div>
+  <div class="status" id="status" role="status" aria-live="polite">Press <strong>Start Science</strong> when you are ready. The clock starts then.</div>
+  <button class="start" id="startBtn" type="button">Start Science</button>
+</div>
+
+<main>
+  <section class="gate" id="gate">
+    <h2>Ready for Form B Science?</h2>
+    <ol>
+      <li>Have scratch paper ready. No calculator on Science.</li>
+      <li>Use the same email on every section so your sections are combined into one report.</li>
+      <li>To pause safely, sign in to a Google account first. If you are not signed in, finish the section in one sitting.</li>
+    </ol>
+    <p>The 40-minute clock starts when you press <strong>Start Science</strong>. The section opens below the clock.</p>
+  </section>
+
+  <div id="formArea" hidden>
+    <div class="formwrap">
+      <iframe id="formFrame" title="Form B Science quiz" src="about:blank" loading="eager"></iframe>
+    </div>
+    <p class="fallback">Section not showing? <a id="fallbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLScxWhPeLsKQlR3I3Z8M3tuXFS2NyeYxs3c4hl-_uKZXim0c8Q/viewform" target="_blank" rel="noopener">Open the Science section in a new tab</a>. The clock on this page keeps running.</p>
+  </div>
+</main>
+<footer>Independent practice test. Not affiliated with ACT, Inc.</footer>
+
+<script>
+(function () {
+  // Section settings (one page per form + section)
+  var MINUTES = 40;
+  var FORM_EMBED = "https://docs.google.com/forms/d/e/1FAIpQLScxWhPeLsKQlR3I3Z8M3tuXFS2NyeYxs3c4hl-_uKZXim0c8Q/viewform?embedded=true";
+  var KEY = "actTimer:B:science";
+  var WARN_AT = 5 * 60; // seconds
+
+  var clockEl = document.getElementById("clock");
+  var statusEl = document.getElementById("status");
+  var startBtn = document.getElementById("startBtn");
+  var gate = document.getElementById("gate");
+  var formArea = document.getElementById("formArea");
+  var frame = document.getElementById("formFrame");
+  var endAt = null, tick = null, warned = false, finished = false;
+
+  function fmt(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function store(v) { try { if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, String(v)); } catch (e) {} }
+  function load() { try { var v = localStorage.getItem(KEY); return v ? Number(v) : null; } catch (e) { return null; } }
+
+  function showForm() {
+    gate.hidden = true;
+    formArea.hidden = false;
+    startBtn.hidden = true;
+    if (frame.getAttribute("src") === "about:blank") frame.setAttribute("src", FORM_EMBED);
+  }
+
+  function render() {
+    if (endAt === null) return;
+    var left = (endAt - Date.now()) / 1000;
+    clockEl.textContent = fmt(left);
+    if (left <= 0) {
+      if (!finished) {
+        finished = true;
+        document.body.classList.remove("warn");
+        document.body.classList.add("up");
+        statusEl.textContent = "Time's up. If you are still working, finish and submit the section. Nothing is locked.";
+        document.title = "Time's up – Form B Science";
+      }
+      clockEl.textContent = "0:00";
+      return;
+    }
+    if (left <= WARN_AT && !warned) {
+      warned = true;
+      document.body.classList.add("warn");
+      statusEl.textContent = "5 minutes or less left. Answer every question; there is no penalty for guessing.";
+    } else if (!warned) {
+      statusEl.textContent = "Clock running. Submit the section below when you finish.";
+    }
+  }
+
+  function run(end) {
+    endAt = end;
+    showForm();
+    render();
+    if (tick) clearInterval(tick);
+    tick = setInterval(render, 500);
+  }
+
+  startBtn.addEventListener("click", function () {
+    var end = Date.now() + MINUTES * 60 * 1000;
+    store(end);
+    run(end);
+  });
+
+  // Preview-only states for screenshots: ?preview=running | warning | up  (does not save anything)
+  var pv = (location.search.match(/[?&]preview=(running|warning|up)/) || [])[1];
+  if (pv) {
+    var leftSec = pv === "running" ? MINUTES * 60 - 72 : pv === "warning" ? 4 * 60 + 37 : 0;
+    run(Date.now() + leftSec * 1000);
+    return;
+  }
+
+  // If the page was reloaded after Start, keep the original end time (the clock does not restart).
+  var saved = load();
+  // A clock that ended more than 12 hours ago belongs to an earlier sitting (e.g. a retake days later):
+  // forget it and show Start again. Within 12 hours, a reload keeps the original clock, even after time's up.
+  if (saved && isFinite(saved) && Date.now() - saved > 12 * 60 * 60 * 1000) { store(null); saved = null; }
+  if (saved && isFinite(saved)) run(saved);
+
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+})();
+</script>
+</body>
+</html>

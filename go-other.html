@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Free ACT Practice Test</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         font-family: Poppins, "Segoe UI", Arial, sans-serif; background: #0b1f4d; color: #fff; text-align: center; }
+  .box { padding: 24px; }
+  .brand { color: #ffc72c; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+  h1 { font-size: 26px; margin: 8px 0 6px; }
+  p { color: #d6def2; font-size: 15px; }
+  a { color: #ffc72c; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="brand">Free ACT Practice Test</div>
+  <h1>Opening the Start Here page…</h1>
+  <p>If nothing happens, <a id="manual" href="https://docs.google.com/document/d/1BFZpDadULRqHsIVwIkQfZyVUGIGAe0gcCDW-sq9_4sA/view">tap here to open Start Here</a>.</p>
+</div>
+<script>
+(function () {
+  // One redirect page per place Benjamin posts. The slot code is fixed; its label lives in the tracker's Funnel tab and can be renamed.
+  var SLOT = "other";
+  var DEST = "https://docs.google.com/document/d/1BFZpDadULRqHsIVwIkQfZyVUGIGAe0gcCDW-sq9_4sA/view";
+  // Apps Script web app URL that logs the click (ends in /exec). While it still contains PASTE_, nothing is logged and the visitor just goes on.
+  var LOG_URL = "https://script.google.com/macros/s/PASTE_WEB_APP_DEPLOYMENT_ID/exec";
+  var went = false;
+  function go() { if (went) return; went = true; location.replace(DEST); }
+  // Preview-only: ?preview=stay keeps this page on screen for screenshots and never logs.
+  if (/[?&]preview=stay/.test(location.search)) return;
+  if (!/^https:\/\/script\.google\.com\//.test(LOG_URL) || LOG_URL.indexOf("PASTE_") !== -1) { go(); return; }
+  try {
+    var img = new Image();
+    img.onload = go; img.onerror = go;
+    img.src = LOG_URL + (LOG_URL.indexOf("?") < 0 ? "?" : "&") + "log=1&src=" + encodeURIComponent(SLOT) + "&_=" + Date.now();
+  } catch (e) { go(); }
+  setTimeout(go, 1500); // never keep the visitor waiting more than 1.5 s
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://docs.google.com/document/d/1BFZpDadULRqHsIVwIkQfZyVUGIGAe0gcCDW-sq9_4sA/view"></noscript>
+</body>
+</html>
